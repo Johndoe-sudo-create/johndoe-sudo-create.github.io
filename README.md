@@ -1,6 +1,6 @@
 # stickmantkd.github.io
 
-My live portfolio. It reads my GitHub each time the page opens.
+What I am building. The page reads my GitHub each time it opens.
 
 - **Add a project:** give a public repo the topic `portfolio`. Its name, description, language and website link appear on the site.
 - **Improve a project:** add its text, image and pose (`build`, `dice`, `share`, `talk` or `idle`) to `content.json`.
