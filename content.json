@@ -19,11 +19,11 @@
       "title": "Rise of Runeterra",
       "pose": "dice",
       "text": "A four-player card game for one computer. Draw cards, play heroes, items and magic, and roll dice to beat objectives. Made by a team of four.",
-      "img": "img/runeterra.jpg",
-      "alt": "Game board with a dice roll of 2 and 6 marked as a success",
-      "w": 1360,
-      "h": 761,
-      "theme": "cards"
+      "alt": "Game board",
+      "w": 1367,
+      "h": 768,
+      "theme": "cards",
+      "backup": "img/runeterra.jpg"
     },
     {
       "repo": "EquallyShare",

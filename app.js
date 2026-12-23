@@ -1,4 +1,4 @@
-import { merge } from './projects.js?v=2'
+import { firstImage, merge } from './projects.js?v=6'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -19,17 +19,31 @@ const ago = d => {
 // Reads only the repos listed in content.json, so other repo names never reach this page.
 // Team repos under another account have an "owner" there.
 async function load() {
-  const content = await get('content.json?v=5')
+  const content = await get('content.json?v=6')
   try {
     const repos = await Promise.all(content.projects.map(p => get(`https://api.github.com/repos/${p.owner ?? content.handle}/${p.repo}`)))
-    return { list: merge(content, repos), live: true }
-  } catch { return { list: merge(content, await get('saved.json')), live: false } }
+    return await withImages(merge(content, repos), true, content.handle)
+  } catch { return await withImages(merge(content, await get('saved.json')), false, content.handle) }
+}
+
+const withImages = async (list, live, handle) => { await readmeImages(list, handle); return { list, live } }
+
+// A project without its own "img" shows the first image in its repo's README, so it changes when the README does.
+async function readmeImages(list, handle) {
+  await Promise.all(list.filter(p => p.repo && !p.img).map(async p => {
+    const base = `https://raw.githubusercontent.com/${p.owner ?? handle}/${p.repo}/HEAD/`
+    try {
+      const r = await fetch(base + 'README.md', { signal: AbortSignal.timeout(4000) })
+      if (r.ok) Object.assign(p, firstImage(await r.text(), base))
+    } catch {}
+    p.img ??= p.backup
+  }))
 }
 
 const detail = p => `<article id="${esc(p.id)}" data-theme="${esc(p.theme)}"><div class="${p.img ? '' : 'plain'}">
 <h2>${esc(p.title)}</h2>
 <p class="meta">${p.language ? `${esc(p.language)}, updated` : 'Updated'} ${ago(p.updated)}</p>
-${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w)}" height="${esc(p.h)}">` : ''}
+${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w ?? 16)}" height="${esc(p.h ?? 10)}" data-backup="${esc(p.backup)}">` : ''}
 ${p.text ? `<p>${esc(p.text)}</p>` : ''}
 <p class="links">${p.demo ? `<a href="${esc(p.demo)}">Open the demo</a>` : ''}${p.code ? `<a href="${esc(p.code)}">View the code</a>` : '<span>Private repo, code not shown</span>'}</p>
 </div></article>`
@@ -72,7 +86,20 @@ try {
     : 'Showing a saved copy, so dates may be old.'
 
   $('#project').innerHTML = list.map(detail).join('')
-  document.querySelectorAll('#project img').forEach(i => i.style.setProperty('--ratio', i.getAttribute('width') / i.getAttribute('height')))
+  document.querySelectorAll('#project img').forEach(i => {
+    i.style.setProperty('--ratio', i.getAttribute('width') / i.getAttribute('height'))
+    // A README image can change shape at any time, so its real size wins once it has loaded.
+    const settle = () => { i.width = i.naturalWidth; i.height = i.naturalHeight; i.style.setProperty('--ratio', i.naturalWidth / i.naturalHeight) }
+    const failed = () => {
+      const { backup } = i.dataset
+      delete i.dataset.backup
+      if (backup && !i.src.endsWith(backup)) i.src = backup
+      else i.remove()
+    }
+    i.addEventListener('load', settle)
+    i.addEventListener('error', failed)
+    if (i.complete) i.naturalWidth ? settle() : failed()
+  })
 
   // The project crossing the upper part of the screen is the current one.
   const cards = [...document.querySelectorAll('article')]
