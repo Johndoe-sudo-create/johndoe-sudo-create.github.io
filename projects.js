@@ -6,7 +6,7 @@ export function merge(content, repos) {
   return repos.map(r => {
     const p = written.get(r.name)
     return {
-      title: r.name.replace(/[-_]+/g, ' '), text: r.description, demo: safe(r.homepage), pose: 'idle',
+      id: r.name, title: r.name.replace(/[-_]+/g, ' '), text: r.description, demo: safe(r.homepage), pose: 'idle',
       ...p, language: r.language, updated: r.pushed_at, code: safe(r.html_url)
     }
   }).concat(content.private).sort((a, b) => b.updated.localeCompare(a.updated))

@@ -1,4 +1,4 @@
-import { merge } from './projects.js'
+import { merge } from './projects.js?v=2'
 
 const $ = s => document.querySelector(s)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -30,10 +30,10 @@ async function load() {
   } catch { return { list: merge(content, await get('saved.json')), live: false } }
 }
 
-const card = p => `<article data-pose="${esc(p.pose)}" class="${p.img ? '' : 'plain'}">
-${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w)}" height="${esc(p.h)}">` : ''}
+const detail = p => `<article class="${p.img ? '' : 'plain'}">
 <h2>${esc(p.title)}</h2>
 <p class="meta">${p.language ? `${esc(p.language)}, updated` : 'Updated'} ${ago(p.updated)}</p>
+${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w)}" height="${esc(p.h)}">` : ''}
 ${p.text ? `<p>${esc(p.text)}</p>` : ''}
 <p class="links">${p.demo ? `<a href="${esc(p.demo)}">Open the demo</a>` : ''}${p.code ? `<a href="${esc(p.code)}">View the code</a>` : '<span>Private repo, code not shown</span>'}</p>
 </article>`
@@ -68,18 +68,29 @@ function pose(name) {
 draw(joints)
 try {
   const { list, live } = await load()
-  $('#list').innerHTML = list.map(card).join('')
+  $('#names').innerHTML = list.map(p => `<li><a href="#${encodeURIComponent(p.id)}" data-id="${esc(p.id)}">${esc(p.title)}<span>${esc(p.language)}</span></a></li>`).join('')
   $('#live').textContent = live
     ? `Read from GitHub at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
     : 'Showing a saved copy, so dates may be old.'
-  const cards = [...document.querySelectorAll('article')]
-  let current
-  const pick = () => {
-    const off = c => { const r = c.getBoundingClientRect(); return Math.abs((r.top + r.bottom - innerHeight) / 2) }
-    const next = cards.reduce((a, b) => off(b) < off(a) ? b : a)
-    if (next !== current) pose((current = next).dataset.pose)
+
+  // The address holds the selected project, so each one can be linked to and Back works.
+  const inUrl = () => list.find(p => '#' + encodeURIComponent(p.id) === location.hash)
+  const show = p => {
+    document.querySelectorAll('#names a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === p.id))
+    $('#names [aria-current]').setAttribute('aria-current', 'true')
+    $('#project').innerHTML = detail(p)
+    pose(p.pose)
   }
-  addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick); pick()
+  show(inUrl() ?? list[0])
+  addEventListener('hashchange', () => {
+    if (location.hash && !inUrl()) return
+    show(inUrl() ?? list[0])
+  })
+  // On a phone the details sit below the list, so bring them into view.
+  $('#names').addEventListener('click', e => {
+    if (e.target.closest('a') && matchMedia('(max-width:860px)').matches) setTimeout(() => $('#project').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }))
+  })
+  list.forEach(p => { if (p.img) new Image().src = p.img })
 } catch {
   $('#live').textContent = 'The projects could not load. Reload the page, or see them on my GitHub.'
 }
