@@ -17,12 +17,12 @@ const ago = d => {
 }
 
 // Team repos under another account have an "owner" in content.json and are read one by one.
-// For my own, asks only for repos tagged "portfolio", so other repo names never reach this page.
+// For my own, asks only for repos tagged "showcase", so other repo names never reach this page.
 async function load() {
   const content = await get('content.json')
   try {
     const [{ items }, ...team] = await Promise.all([
-      get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:portfolio&per_page=100`),
+      get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:showcase&per_page=100`),
       ...content.projects.filter(p => p.owner).map(p => get(`https://api.github.com/repos/${p.owner}/${p.repo}`))
     ])
     if (!items.length) throw new Error('No tagged repos')
