@@ -26,7 +26,11 @@ nav a:focus-visible{outline-offset:-1px;border-radius:8px}
 nav a[aria-current]:focus-visible{outline-color:var(--ink)}
 #live{margin:1rem 0 0;font-size:1rem}
 
-main{padding:clamp(1.5rem,5vh,3.5rem) 0 2rem;min-width:0}
+main{min-width:0}
+/* Slightly shorter than the screen, so the next project's name shows below. */
+article{min-height:calc(100vh - 6rem);min-height:calc(100dvh - 6rem);padding:clamp(1.5rem,5vh,3.5rem) 0 2rem}
+article:last-child{min-height:100vh;min-height:100dvh}
+html{scroll-behavior:smooth}
 h2{font-weight:700;font-size:clamp(2rem,3.4vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem;text-wrap:balance}
 main p{margin:0 0 .9rem;max-width:62ch}
 main .meta{font-weight:500;margin-bottom:1.25rem}
@@ -42,7 +46,7 @@ main img{display:block;width:auto;max-width:100%;height:auto;max-height:max(240p
 h1{font-size:clamp(2rem,10vw,3rem)}
 .about{grid-template-columns:1fr 92px}
 nav{overflow:visible;margin-top:1.25rem}
-main{padding:2rem 0 3rem;scroll-margin-top:0}
+article,article:last-child{min-height:0;padding:2rem 0}
 main img{max-height:none}
 }
-@media(prefers-reduced-motion:reduce){.prop,nav a{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prop,nav a{transition:none}}

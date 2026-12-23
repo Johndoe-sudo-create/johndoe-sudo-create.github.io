@@ -30,13 +30,13 @@ async function load() {
   } catch { return { list: merge(content, await get('saved.json')), live: false } }
 }
 
-const detail = p => `<article class="${p.img ? '' : 'plain'}">
+const detail = p => `<article id="${esc(p.id)}"><div class="${p.img ? '' : 'plain'}">
 <h2>${esc(p.title)}</h2>
 <p class="meta">${p.language ? `${esc(p.language)}, updated` : 'Updated'} ${ago(p.updated)}</p>
 ${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w)}" height="${esc(p.h)}">` : ''}
 ${p.text ? `<p>${esc(p.text)}</p>` : ''}
 <p class="links">${p.demo ? `<a href="${esc(p.demo)}">Open the demo</a>` : ''}${p.code ? `<a href="${esc(p.code)}">View the code</a>` : '<span>Private repo, code not shown</span>'}</p>
-</article>`
+</div></article>`
 
 // Joints as x,y pairs: head, neck, hip, left elbow, hand, right elbow, hand, left knee, foot, right knee, foot.
 const POSES = {
@@ -73,24 +73,33 @@ try {
     ? `Read from GitHub at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
     : 'Showing a saved copy, so dates may be old.'
 
-  // The address holds the selected project, so each one can be linked to and Back works.
-  const inUrl = () => list.find(p => '#' + encodeURIComponent(p.id) === location.hash)
-  const show = p => {
-    document.querySelectorAll('#names a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === p.id))
-    $('#names [aria-current]').setAttribute('aria-current', 'true')
-    $('#project').innerHTML = detail(p)
-    pose(p.pose)
+  $('#project').innerHTML = list.map(detail).join('')
+
+  // The project crossing the upper part of the screen is the current one.
+  const cards = [...document.querySelectorAll('article')]
+  let current
+  const sync = () => {
+    const line = innerHeight * .4
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+    const i = atEnd ? cards.length - 1 : Math.max(0, cards.findLastIndex(c => c.getBoundingClientRect().top <= line))
+    if (i !== current) {
+      current = i
+      document.querySelectorAll('#names a').forEach((a, n) => n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
+      // Keeps the highlighted name visible if the list itself is long enough to scroll.
+      const nav = $('nav'), a = $('#names [aria-current]'), n = nav.getBoundingClientRect(), r = a.getBoundingClientRect()
+      if (r.top < n.top) nav.scrollTop -= n.top - r.top
+      if (r.bottom > n.bottom) nav.scrollTop += r.bottom - n.bottom
+      pose(list[i].pose)
+    }
   }
-  show(inUrl() ?? list[0])
-  addEventListener('hashchange', () => {
-    if (location.hash && !inUrl()) return
-    show(inUrl() ?? list[0])
-  })
-  // On a phone the details sit below the list, so bring them into view.
-  $('#names').addEventListener('click', e => {
-    if (e.target.closest('a') && matchMedia('(max-width:860px)').matches) setTimeout(() => $('#project').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }))
-  })
-  list.forEach(p => { if (p.img) new Image().src = p.img })
+  // Once scrolling has fully stopped, the address points at the current project so it can be shared.
+  const remember = () => {
+    const hash = '#' + encodeURIComponent(list[current].id)
+    if (location.hash !== hash && (location.hash || current)) history.replaceState(null, '', hash)
+  }
+  const linked = list.findIndex(p => '#' + encodeURIComponent(p.id) === location.hash)
+  if (linked > 0) cards[linked].scrollIntoView({ behavior: 'instant' })
+  addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); addEventListener('scrollend', remember); sync()
 } catch {
   $('#live').textContent = 'The projects could not load. Reload the page, or see them on my GitHub.'
 }
