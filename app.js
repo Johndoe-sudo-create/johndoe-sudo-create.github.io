@@ -16,17 +16,13 @@ const ago = d => {
   return f.format(-Math.floor(s / 2629800), 'month')
 }
 
-// Team repos under another account have an "owner" in content.json and are read one by one.
-// For my own, asks only for repos tagged "showcase", so other repo names never reach this page.
+// Reads only the repos listed in content.json, so other repo names never reach this page.
+// Team repos under another account have an "owner" there.
 async function load() {
-  const content = await get('content.json?v=4')
+  const content = await get('content.json?v=5')
   try {
-    const [{ items }, ...team] = await Promise.all([
-      get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:showcase&per_page=100`),
-      ...content.projects.filter(p => p.owner).map(p => get(`https://api.github.com/repos/${p.owner}/${p.repo}`))
-    ])
-    if (!items.length) throw new Error('No tagged repos')
-    return { list: merge(content, [...items, ...team]), live: true }
+    const repos = await Promise.all(content.projects.map(p => get(`https://api.github.com/repos/${p.owner ?? content.handle}/${p.repo}`)))
+    return { list: merge(content, repos), live: true }
   } catch { return { list: merge(content, await get('saved.json')), live: false } }
 }
 
