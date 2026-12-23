@@ -12,6 +12,8 @@ export function firstImage(readme, base) {
 }
 
 export function merge(content, repos) {
+  // "order" comes first; anything not listed there follows, newest first.
+  const place = p => { const i = (content.order ?? []).indexOf(p.id); return i < 0 ? Infinity : i }
   const written = new Map(content.projects.map(p => [p.repo, p]))
   return repos.map(r => {
     const p = written.get(r.name)
@@ -19,5 +21,5 @@ export function merge(content, repos) {
       id: r.name, title: r.name.replace(/[-_]+/g, ' '), text: r.description, demo: safe(r.homepage), pose: 'idle', repo: r.name,
       ...p, language: r.language, updated: r.pushed_at, code: safe(r.html_url)
     }
-  }).concat(content.private).sort((a, b) => b.updated.localeCompare(a.updated))
+  }).concat(content.private).sort((a, b) => place(a) === place(b) ? b.updated.localeCompare(a.updated) : place(a) - place(b))
 }

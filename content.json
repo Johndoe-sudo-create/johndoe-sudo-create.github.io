@@ -1,6 +1,12 @@
 {
   "handle": "stickmantkd",
   "intro": "I build AI agents, data projects and web apps in Python, TypeScript and Java.",
+  "order": [
+    "voicehandover",
+    "RiseOfRuneterra",
+    "EquallyShare",
+    "tft-set19-comp-builder"
+  ],
   "projects": [
     {
       "repo": "tft-set19-comp-builder",
