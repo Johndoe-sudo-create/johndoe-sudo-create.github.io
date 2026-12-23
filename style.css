@@ -1,7 +1,17 @@
-:root{--pen:#1d3bb8;--ink:#141d42;--paper:#f6f8fd;--soft:#dfe6f8}
+/* Registered so the colours themselves can fade when the theme changes. */
+@property --bg{syntax:"<color>";inherits:true;initial-value:#f6f8fd}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#141d42}
+@property --pen{syntax:"<color>";inherits:true;initial-value:#1d3bb8}
+/* Themes: --bg is the page, --ink the text, --pen the links, highlight and stickman. */
+body{--bg:#f6f8fd;--ink:#141d42;--pen:#1d3bb8;transition:--bg .5s linear,--ink .12s .19s linear,--pen .12s .19s linear}
+body[data-theme=cards]{--bg:#2a1208;--ink:#f6e6c8;--pen:#f0bf4f}
+body[data-theme=board]{--bg:#0f3540;--ink:#e4f6f5;--pen:#7ef0d0}
+body[data-theme=ambulance]{--bg:#f47a4d;--ink:#260c03;--pen:#4a1200}
+body[data-theme=desktop]{--bg:#cfe4fb;--ink:#0b2350;--pen:#0a4fd0}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.6 Gabarito,sans-serif}
-::selection{background:var(--pen);color:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.6 Gabarito,sans-serif}
+::selection{background:var(--pen);color:var(--bg)}
 a{color:var(--pen);text-underline-offset:.22em;text-decoration-thickness:2px}
 a:hover{color:var(--ink)}
 :focus-visible{outline:3px solid var(--pen);outline-offset:4px;border-radius:3px}
@@ -20,8 +30,8 @@ nav{margin:1.75rem -.9rem 0;min-height:0;overflow-y:auto;padding:4px}
 nav ul{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}
 nav a{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.5rem .9rem;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:1.3rem;line-height:1.3;transition:background-color .2s}
 nav a span{font-weight:400;font-size:1rem}
-nav a:hover{background:#e9eefb}
-nav a[aria-current]{background:var(--pen);color:#fff;font-weight:700}
+nav a:hover{background:color-mix(in srgb,var(--pen) 14%,transparent)}
+nav a[aria-current]{background:var(--pen);color:var(--bg);font-weight:700}
 nav a:focus-visible{outline-offset:-1px;border-radius:8px}
 nav a[aria-current]:focus-visible{outline-color:var(--ink)}
 #live{margin:1rem 0 0;font-size:1rem}
@@ -34,11 +44,21 @@ html{scroll-behavior:smooth}
 h2{font-weight:700;font-size:clamp(2rem,3.4vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem;text-wrap:balance}
 main p{margin:0 0 .9rem;max-width:62ch}
 main .meta{font-weight:500;margin-bottom:1.25rem}
-main img{display:block;width:auto;max-width:100%;height:auto;max-height:max(240px,calc(100vh - 25rem));border-radius:10px;margin-bottom:1.4rem;box-shadow:0 14px 34px -14px #1d3bb866}
+/* --ratio comes from app.js, so each image holds its space before it loads. */
+main img{display:block;width:calc(max(240px,100vh - 25rem)*var(--ratio,1.6));max-width:100%;height:auto;border-radius:10px;margin-bottom:1.4rem;box-shadow:0 14px 34px -12px #0007}
 .links{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-weight:500}
-.plain{background:var(--soft);border-radius:10px;padding:clamp(1.5rem,4vw,3rem)}
+.plain{background:color-mix(in srgb,var(--pen) 12%,transparent);border-radius:10px;padding:clamp(1.5rem,4vw,3rem)}
 
-.skip{position:absolute;left:1rem;top:-4rem;background:var(--pen);color:#fff;padding:.5rem 1rem;border-radius:6px;z-index:1}.skip:focus{top:1rem}.skip:hover{color:#fff}
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--pen);color:var(--bg);padding:.5rem 1rem;border-radius:6px;z-index:1}.skip:focus{top:1rem}.skip:hover{color:var(--bg)}
+
+/* One decoration per theme, behind the page. */
+.decor svg{position:fixed;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease-out;fill:none}
+[data-theme=board] .decor [data-for=board],[data-theme=ambulance] .decor [data-for=ambulance],[data-theme=desktop] .decor [data-for=desktop]{opacity:1}
+.decor [data-for=board]{right:-3vw;bottom:-7vh;width:min(62vw,1000px);stroke:#7ef0d02e;stroke-width:2}
+.decor .lit{fill:#7ef0d01c;stroke:#7ef0d05c}
+.decor [data-for=ambulance]{left:0;bottom:1.5rem;width:100%;height:110px;stroke:#4a120038;stroke-width:3;stroke-linejoin:round}
+.decor [data-for=desktop]{left:0;bottom:0;width:100%;height:16vh;fill:#b9e3a0}
+article[data-theme=cards] img{margin:20px 12px calc(1.4rem + 12px);max-width:calc(100% - 24px);border-radius:6px;outline:5px double #f0bf4f;outline-offset:7px}
 
 @media(max-width:860px){
 .wrap{display:block}
@@ -47,6 +67,10 @@ h1{font-size:clamp(2rem,10vw,3rem)}
 .about{grid-template-columns:1fr 92px}
 nav{overflow:visible;margin-top:1.25rem}
 article,article:last-child{min-height:0;padding:2rem 0}
-main img{max-height:none}
+article:last-child{padding-bottom:calc(9vh + 2rem)}
+main img{width:100%}
+.decor [data-for=board]{width:130vw;right:-40vw;bottom:-2vh}
+.decor [data-for=ambulance]{height:64px}
+.decor [data-for=desktop]{height:9vh}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prop,nav a{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body,.prop,nav a,.decor svg{transition:none}}

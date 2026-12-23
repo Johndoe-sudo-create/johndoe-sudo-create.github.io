@@ -11,7 +11,8 @@
       "alt": "The comp builder's settings for level, emblems and playstyle",
       "demo": "https://stickmantkd.github.io/tft-set19-comp-builder/",
       "w": 1360,
-      "h": 850
+      "h": 850,
+      "theme": "board"
     },
     {
       "repo": "RiseOfRuneterra",
@@ -21,7 +22,8 @@
       "img": "img/runeterra.jpg",
       "alt": "Game board with a dice roll of 2 and 6 marked as a success",
       "w": 1360,
-      "h": 761
+      "h": 761,
+      "theme": "cards"
     },
     {
       "repo": "EquallyShare",
@@ -33,7 +35,8 @@
       "alt": "EquallyShare window in a Windows XP style, with buttons for text, image, MP3, MP4 and PDF",
       "demo": "https://equally-share.vercel.app/",
       "w": 1360,
-      "h": 1067
+      "h": 1067,
+      "theme": "desktop"
     }
   ],
   "private": [
@@ -43,7 +46,12 @@
       "pose": "talk",
       "language": "TypeScript",
       "updated": "2026-11-21T00:00:00Z",
-      "text": "Ambulance crews speak while they treat. An AI agent turns the speech into a handover card, the crew confirms it, and the hospital sees it before they arrive. Team hackathon project, synthetic data only."
+      "text": "Ambulance crews speak while they treat. An AI agent turns the speech into a handover card, the crew confirms it, and the hospital sees it before they arrive. Team hackathon project, synthetic data only.",
+      "theme": "ambulance",
+      "img": "img/voicehandover.jpg",
+      "alt": "Prototype with made-up patients: the handover card on the crew's phone, beside the hospital's emergency screen",
+      "w": 1318,
+      "h": 846
     }
   ]
 }

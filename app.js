@@ -19,7 +19,7 @@ const ago = d => {
 // Team repos under another account have an "owner" in content.json and are read one by one.
 // For my own, asks only for repos tagged "showcase", so other repo names never reach this page.
 async function load() {
-  const content = await get('content.json')
+  const content = await get('content.json?v=4')
   try {
     const [{ items }, ...team] = await Promise.all([
       get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:showcase&per_page=100`),
@@ -30,7 +30,7 @@ async function load() {
   } catch { return { list: merge(content, await get('saved.json')), live: false } }
 }
 
-const detail = p => `<article id="${esc(p.id)}"><div class="${p.img ? '' : 'plain'}">
+const detail = p => `<article id="${esc(p.id)}" data-theme="${esc(p.theme)}"><div class="${p.img ? '' : 'plain'}">
 <h2>${esc(p.title)}</h2>
 <p class="meta">${p.language ? `${esc(p.language)}, updated` : 'Updated'} ${ago(p.updated)}</p>
 ${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w)}" height="${esc(p.h)}">` : ''}
@@ -67,13 +67,16 @@ function pose(name) {
 
 draw(joints)
 try {
-  const { list, live } = await load()
+  // Text and image sizes must be settled before anyone clicks, or the scroll lands in the wrong place.
+  const fonts = Promise.all([400, 500, 700, 800].map(w => document.fonts.load(`${w} 1em Gabarito`))).catch(() => {})
+  const [{ list, live }] = await Promise.all([load(), Promise.race([fonts, new Promise(r => setTimeout(r, 1000))])])
   $('#names').innerHTML = list.map(p => `<li><a href="#${encodeURIComponent(p.id)}" data-id="${esc(p.id)}">${esc(p.title)}<span>${esc(p.language)}</span></a></li>`).join('')
   $('#live').textContent = live
     ? `Read from GitHub at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
     : 'Showing a saved copy, so dates may be old.'
 
   $('#project').innerHTML = list.map(detail).join('')
+  document.querySelectorAll('#project img').forEach(i => i.style.setProperty('--ratio', i.getAttribute('width') / i.getAttribute('height')))
 
   // The project crossing the upper part of the screen is the current one.
   const cards = [...document.querySelectorAll('article')]
@@ -89,6 +92,7 @@ try {
       const nav = $('nav'), a = $('#names [aria-current]'), n = nav.getBoundingClientRect(), r = a.getBoundingClientRect()
       if (r.top < n.top) nav.scrollTop -= n.top - r.top
       if (r.bottom > n.bottom) nav.scrollTop += r.bottom - n.bottom
+      document.body.dataset.theme = list[i].theme ?? 'pen'
       pose(list[i].pose)
     }
   }
