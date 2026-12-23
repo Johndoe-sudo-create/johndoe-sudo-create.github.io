@@ -16,13 +16,17 @@ const ago = d => {
   return f.format(-Math.floor(s / 2629800), 'month')
 }
 
-// Asks only for repos tagged "portfolio", so other repo names never reach this page.
+// Team repos under another account have an "owner" in content.json and are read one by one.
+// For my own, asks only for repos tagged "portfolio", so other repo names never reach this page.
 async function load() {
   const content = await get('content.json')
   try {
-    const { items } = await get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:portfolio&per_page=100`)
+    const [{ items }, ...team] = await Promise.all([
+      get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:portfolio&per_page=100`),
+      ...content.projects.filter(p => p.owner).map(p => get(`https://api.github.com/repos/${p.owner}/${p.repo}`))
+    ])
     if (!items.length) throw new Error('No tagged repos')
-    return { list: merge(content, items), live: true }
+    return { list: merge(content, [...items, ...team]), live: true }
   } catch { return { list: merge(content, await get('saved.json')), live: false } }
 }
 
@@ -39,6 +43,7 @@ const POSES = {
   idle: [100, 41, 100, 62, 100, 132, 78, 94, 70, 124, 122, 94, 130, 124, 88, 170, 80, 210, 112, 170, 120, 210],
   dice: [108, 43, 104, 64, 96, 132, 76, 86, 54, 104, 134, 74, 160, 42, 74, 166, 58, 210, 118, 168, 134, 210],
   build: [100, 41, 100, 62, 100, 132, 70, 58, 72, 8, 130, 58, 128, 8, 84, 170, 72, 210, 116, 170, 128, 210],
+  share: [100, 41, 100, 62, 100, 132, 68, 86, 40, 66, 132, 86, 160, 66, 86, 170, 76, 210, 114, 170, 124, 210],
   talk: [98, 41, 98, 62, 98, 132, 70, 88, 46, 72, 130, 86, 126, 60, 86, 170, 78, 210, 112, 170, 122, 210]
 }
 let joints = [...POSES.idle], frame

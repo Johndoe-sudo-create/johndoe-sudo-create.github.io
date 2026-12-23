@@ -22,6 +22,18 @@
       "alt": "Game board with a dice roll of 2 and 6 marked as a success",
       "w": 1360,
       "h": 761
+    },
+    {
+      "repo": "EquallyShare",
+      "owner": "Mularstyle",
+      "title": "EquallyShare",
+      "pose": "share",
+      "text": "A file-sharing site that takes sharing literally: your text, image, audio, video or PDF is divided among everyone who opens the link, so each new person leaves less for the rest. Team hackathon project.",
+      "img": "img/equallyshare.jpg",
+      "alt": "EquallyShare window in a Windows XP style, with buttons for text, image, MP3, MP4 and PDF",
+      "demo": "https://equally-share.vercel.app/",
+      "w": 1360,
+      "h": 1067
     }
   ],
   "private": [
