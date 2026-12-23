@@ -1,0 +1,80 @@
+import { merge } from './projects.js'
+
+const $ = s => document.querySelector(s)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const get = async (url, ms = 8000) => {
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms) })
+  if (!r.ok) throw new Error(`${r.status} ${url}`)
+  return r.json()
+}
+const ago = d => {
+  const s = (Date.now() - new Date(d)) / 1e3, f = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+  if (s < 60) return 'just now'
+  if (s < 3600) return f.format(-Math.floor(s / 60), 'minute')
+  if (s < 86400) return f.format(-Math.floor(s / 3600), 'hour')
+  if (s < 5184000) return f.format(-Math.floor(s / 86400), 'day')
+  return f.format(-Math.floor(s / 2629800), 'month')
+}
+
+// Asks only for repos tagged "portfolio", so other repo names never reach this page.
+async function load() {
+  const content = await get('content.json')
+  try {
+    const { items } = await get(`https://api.github.com/search/repositories?q=user:${content.handle}+topic:portfolio&per_page=100`)
+    if (!items.length) throw new Error('No tagged repos')
+    return { list: merge(content, items), live: true }
+  } catch { return { list: merge(content, await get('saved.json')), live: false } }
+}
+
+const card = p => `<article data-pose="${esc(p.pose)}" class="${p.img ? '' : 'plain'}">
+${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${esc(p.w)}" height="${esc(p.h)}">` : ''}
+<h2>${esc(p.title)}</h2>
+<p class="meta">${p.language ? `${esc(p.language)}, updated` : 'Updated'} ${ago(p.updated)}</p>
+${p.text ? `<p>${esc(p.text)}</p>` : ''}
+<p class="links">${p.demo ? `<a href="${esc(p.demo)}">Open the demo</a>` : ''}${p.code ? `<a href="${esc(p.code)}">View the code</a>` : '<span>Private repo, code not shown</span>'}</p>
+</article>`
+
+// Joints as x,y pairs: head, neck, hip, left elbow, hand, right elbow, hand, left knee, foot, right knee, foot.
+const POSES = {
+  idle: [100, 41, 100, 62, 100, 132, 78, 94, 70, 124, 122, 94, 130, 124, 88, 170, 80, 210, 112, 170, 120, 210],
+  dice: [108, 43, 104, 64, 96, 132, 76, 86, 54, 104, 134, 74, 160, 42, 74, 166, 58, 210, 118, 168, 134, 210],
+  build: [100, 41, 100, 62, 100, 132, 70, 58, 72, 8, 130, 58, 128, 8, 84, 170, 72, 210, 116, 170, 128, 210],
+  talk: [98, 41, 98, 62, 98, 132, 70, 88, 46, 72, 130, 86, 126, 60, 86, 170, 78, 210, 112, 170, 122, 210]
+}
+let joints = [...POSES.idle], frame
+function draw(j) {
+  const at = i => `${j[i]} ${j[i + 1]}`
+  $('#head').setAttribute('cx', j[0]); $('#head').setAttribute('cy', j[1])
+  $('#body').setAttribute('d', `M${at(2)}L${at(4)}M${at(8)}L${at(6)}L${at(2)}L${at(10)}L${at(12)}M${at(16)}L${at(14)}L${at(4)}L${at(18)}L${at(20)}`)
+}
+function pose(name) {
+  cancelAnimationFrame(frame)
+  document.querySelectorAll('.prop').forEach(g => g.classList.toggle('on', g.dataset.p === name))
+  const from = [...joints], to = POSES[name] ?? POSES.idle, start = performance.now()
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return draw(joints = [...to])
+  const step = t => {
+    const k = Math.min(1, Math.max(0, (t - start) / 520)), e = 1 - (1 - k) ** 4
+    draw(joints = from.map((v, i) => v + (to[i] - v) * e))
+    if (k < 1) frame = requestAnimationFrame(step)
+  }
+  step(start)
+}
+
+draw(joints)
+try {
+  const { list, live } = await load()
+  $('#list').innerHTML = list.map(card).join('')
+  $('#live').textContent = live
+    ? `Read from GitHub at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+    : 'Showing a saved copy, so dates may be old.'
+  const cards = [...document.querySelectorAll('article')]
+  let current
+  const pick = () => {
+    const off = c => { const r = c.getBoundingClientRect(); return Math.abs((r.top + r.bottom - innerHeight) / 2) }
+    const next = cards.reduce((a, b) => off(b) < off(a) ? b : a)
+    if (next !== current) pose((current = next).dataset.pose)
+  }
+  addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick); pick()
+} catch {
+  $('#live').textContent = 'The projects could not load. Reload the page, or see them on my GitHub.'
+}

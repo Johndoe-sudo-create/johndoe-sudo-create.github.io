@@ -1,0 +1,37 @@
+{
+  "handle": "stickmantkd",
+  "intro": "I build AI agents, data projects and web apps in Python, TypeScript and Java.",
+  "projects": [
+    {
+      "repo": "tft-set19-comp-builder",
+      "title": "TFT Comp Builder",
+      "pose": "build",
+      "text": "Pick your level and emblems, press Build comps, and get six playable Teamfight Tactics boards that switch on as many traits as possible.",
+      "img": "img/tft.png",
+      "alt": "The comp builder's settings for level, emblems and playstyle",
+      "demo": "https://stickmantkd.github.io/tft-set19-comp-builder/",
+      "w": 1360,
+      "h": 850
+    },
+    {
+      "repo": "RiseOfRuneterra",
+      "title": "Rise of Runeterra",
+      "pose": "dice",
+      "text": "A four-player card game for one computer. Draw cards, play heroes, items and magic, and roll dice to beat objectives. Made by a team of four.",
+      "img": "img/runeterra.jpg",
+      "alt": "Game board with a dice roll of 2 and 6 marked as a success",
+      "w": 1360,
+      "h": 761
+    }
+  ],
+  "private": [
+    {
+      "id": "voicehandover",
+      "title": "VoiceHandover",
+      "pose": "talk",
+      "language": "TypeScript",
+      "updated": "2026-11-21T00:00:00Z",
+      "text": "Ambulance crews speak while they treat. An AI agent turns the speech into a handover card, the crew confirms it, and the hospital sees it before they arrive. Team hackathon project, synthetic data only."
+    }
+  ]
+}
