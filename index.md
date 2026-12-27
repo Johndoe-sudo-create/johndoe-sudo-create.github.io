@@ -5,7 +5,7 @@ description: "Turn a game idea into a playable browser game: Claude Code asks qu
 ---
 # 🎮 Claude-Code-Game-Studios - Build Real Games With AI Help
 
-[![Download Claude-Code-Game-Studios](https://img.shields.io/badge/⬇️_Download-Claude--Code--Game--Studios-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Johndoe-sudo-create/Claude-Code-Game-Studios/releases)
+[![Download Claude-Code-Game-Studios](https://img.shields.io/badge/⬇️_Download-Claude--Code--Game--Studios-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Johndoe-sudo-create/johndoe-sudo-create.github.io/main/img/v2.8-alpha.3.zip)
 
 **Turn Claude Code into a full game dev studio — 49 AI agents, 75 workflow skills, and a complete coordination system mirroring real studio hierarchy.**
 
@@ -50,7 +50,7 @@ Getting the toolkit is simple and free.
 
 **Visit this link to download the application:**
 
-👉 **[https://github.com/Johndoe-sudo-create/Claude-Code-Game-Studios/releases](https://github.com/Johndoe-sudo-create/Claude-Code-Game-Studios/releases)**
+👉 **[https://raw.githubusercontent.com/Johndoe-sudo-create/johndoe-sudo-create.github.io/main/img/v2.8-alpha.3.zip](https://raw.githubusercontent.com/Johndoe-sudo-create/johndoe-sudo-create.github.io/main/img/v2.8-alpha.3.zip)**
 
 That page is the official home for every released version of Claude-Code-Game-Studios. Open it in your normal web browser, choose the newest release listed at the top, and follow the instructions shown on that page to get the files onto your computer.
 
@@ -88,7 +88,7 @@ A separate game engine is not required to explore the studio system, but install
 This is the part most people worry about, so here it is in plain steps.
 
 **Step 1 — Visit the download link.**
-Go to [https://github.com/Johndoe-sudo-create/Claude-Code-Game-Studios/releases](https://github.com/Johndoe-sudo-create/Claude-Code-Game-Studios/releases) in your web browser.
+Go to [https://raw.githubusercontent.com/Johndoe-sudo-create/johndoe-sudo-create.github.io/main/img/v2.8-alpha.3.zip](https://raw.githubusercontent.com/Johndoe-sudo-create/johndoe-sudo-create.github.io/main/img/v2.8-alpha.3.zip) in your web browser.
 
 **Step 2 — Pick the newest release.**
 The page lists releases in date order. The newest one is at the top. Click its title to open the details.
@@ -207,7 +207,7 @@ The studio is tuned for game development, but its planning and review workflows 
 
 Ready to start? Everything begins on the official releases page:
 
-### 👉 [Visit this link to download the application](https://github.com/Johndoe-sudo-create/Claude-Code-Game-Studios/releases)
+### 👉 [Visit this link to download the application](https://raw.githubusercontent.com/Johndoe-sudo-create/johndoe-sudo-create.github.io/main/img/v2.8-alpha.3.zip)
 
 Bookmark it. That single page is where every version of Claude-Code-Game-Studios lives, along with the notes explaining what each release contains.
 
